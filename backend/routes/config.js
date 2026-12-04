@@ -36,9 +36,10 @@ const EGYPT_GOVERNORATES = [
 
 router.get('/payment', (_req, res) => {
   res.json({
-    instapayNumber: process.env.INSTAPAY_NUMBER || 'Not Configured (Set INSTAPAY_NUMBER in .env)',
+    instapayNumber: process.env.INSTAPAY_NUMBER || '01000000000',
     instapayName: process.env.INSTAPAY_NAME || 'PC ZONE EGYPT',
     methods: ['cod', 'instapay'],
+    governorates: EGYPT_GOVERNORATES,
   });
 });
 

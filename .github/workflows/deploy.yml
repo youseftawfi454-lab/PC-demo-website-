@@ -20,9 +20,14 @@ jobs:
       - name: Install Backend Dependencies & Syntax Check
         working-directory: ./backend
         run: |
-          npm ci --omit=dev
+          npm install --omit=dev
           node -c server.js
           node -c db.js
+          node -c previewDb.js
+          node -c routes/auth.js
+          node -c routes/customerAuth.js
+          node -c routes/products.js
+          node -c routes/orders.js
 
       - name: Deploy via SSH / FTP to cPanel
         uses: appleboy/ssh-action@v1.0.3

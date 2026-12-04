@@ -36,7 +36,7 @@ const staffRouter = require('./routes/staff');
 const app = express();
 const server = http.createServer(app);
 
-const PORT = Number(process.env.PORT) || 3000;
+const PORT = process.env.PORT && process.env.PORT !== '8080' ? Number(process.env.PORT) : 3000;
 const FRONTEND_DIR = path.resolve(__dirname, '../frontend');
 
 const allowedOrigins = (process.env.CORS_ORIGINS || '')
@@ -143,7 +143,7 @@ app.get('/api/logs', async (req, res, next) => {
 app.get('/api/health', async (_req, res) => {
   try {
     await db.query('SELECT 1');
-    res.json({ status: 'ok', database: 'postgresql' });
+    res.json({ status: 'ok', database: db.isPreviewMode() ? 'preview-memory' : 'postgresql' });
   } catch (err) {
     res.status(500).json({ status: 'error', database: 'disconnected' });
   }
@@ -154,6 +154,11 @@ app.use(express.static(FRONTEND_DIR));
 
 app.get('/admin', (_req, res) => {
   res.sendFile(path.join(FRONTEND_DIR, 'admin.html'));
+});
+
+// SPA virtual routes
+app.get(['/catalog', '/builder', '/compare', '/cart'], (_req, res) => {
+  res.sendFile(path.join(FRONTEND_DIR, 'index.html'));
 });
 
 // API 404 handler
@@ -405,7 +410,7 @@ async function start() {
   try {
     await db.query('SELECT 1');
     const admin = await db.ensurePrimaryAdmin();
-    console.log(`[DB] PostgreSQL connected. Primary Full Admin verified: ${admin.email}`);
+    console.log(`[DB] ${db.isPreviewMode() ? 'Preview Memory DB' : 'PostgreSQL'} connected. Primary Full Admin verified: ${admin.email}`);
   } catch (err) {
     console.error('[DB Startup Init Warning]', err.message);
   }

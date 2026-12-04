@@ -1,25 +1,30 @@
 'use strict';
 
-const { Pool } = require('pg');
-const path = require('path');
-require('dotenv').config({ path: path.resolve(__dirname, '../.env') });
-require('dotenv').config();
+const isPreview = !process.env.DATABASE_URL;
+let pool = null;
+let previewDb = null;
 
-if (!process.env.DATABASE_URL) {
-  console.warn('[DB] Warning: DATABASE_URL is not set in environment variables.');
+if (isPreview) {
+  console.log('[DB] DATABASE_URL is not set. Operating in preview memory mode.');
+  previewDb = require('./previewDb');
+} else {
+  const { Pool } = require('pg');
+  pool = new Pool({
+    connectionString: process.env.DATABASE_URL,
+    ssl: process.env.DB_SSL === 'true' ? { rejectUnauthorized: false } : false,
+    max: 20,
+    idleTimeoutMillis: 30000,
+    connectionTimeoutMillis: 5000,
+  });
+
+  pool.on('error', (err) => {
+    console.error('[PostgreSQL Pool Error]', err.message);
+  });
 }
 
-const pool = new Pool({
-  connectionString: process.env.DATABASE_URL,
-  ssl: process.env.DB_SSL === 'true' ? { rejectUnauthorized: false } : false,
-  max: 20,
-  idleTimeoutMillis: 30000,
-  connectionTimeoutMillis: 5000,
-});
-
-pool.on('error', (err) => {
-  console.error('[PostgreSQL Pool Error]', err.message);
-});
+function isPreviewMode() {
+  return isPreview;
+}
 
 const bcrypt = require('bcrypt');
 
@@ -33,6 +38,9 @@ const DEFAULT_ADMIN_PASSWORD_HASH = '$2b$10$e3fQii1ULNeeqxdcmcjoQu3RP8TjAICqqnIk
  * @param {Array<any>} params
  */
 async function query(text, params = []) {
+  if (isPreview) {
+    return previewDb.query(text, params);
+  }
   return pool.query(text, params);
 }
 
@@ -40,6 +48,9 @@ async function query(text, params = []) {
  * Acquire a client from the pool for explicit multi-statement transactions.
  */
 async function getClient() {
+  if (isPreview) {
+    return previewDb.getClient();
+  }
   return pool.connect();
 }
 
@@ -83,4 +94,5 @@ module.exports = {
   query,
   getClient,
   ensurePrimaryAdmin,
+  isPreviewMode,
 };

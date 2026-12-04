@@ -9,7 +9,7 @@ Options -Indexes
   RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
 
   # Block direct access to sensitive files and directories
-  RewriteRule ^(\.env|backend/|database/|\.git) - [F,L]
+  RewriteRule ^(\.env|backend/|database/|node_modules/|\.git) - [F,L]
 
   # Proxy API, Socket.io, and uploaded receipts to Node.js backend (port 3000 or Passenger)
   RewriteCond %{REQUEST_URI} ^/api [OR]
@@ -19,6 +19,9 @@ Options -Indexes
 
   # Route /admin cleanly
   RewriteRule ^admin/?$ /frontend/admin.html [L]
+
+  # Route SPA views to storefront
+  RewriteRule ^(catalog|builder|compare|cart)/?$ /frontend/index.html [L]
 
   # Serve existing files inside /frontend
   RewriteCond %{DOCUMENT_ROOT}/frontend%{REQUEST_URI} -f

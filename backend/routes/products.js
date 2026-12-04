@@ -97,6 +97,86 @@ router.get('/', async (req, res) => {
   }
 });
 
+async function runCompareLogic(ids, ip, res) {
+  try {
+    const result = await db.query(
+      `SELECT
+         p.*,
+         c.name_ar AS category_name_ar,
+         c.name_en AS category_name_en,
+         COALESCE(pb.gaming_score, 70) AS gaming_score,
+         COALESCE(pb.productivity_score, 70) AS productivity_score,
+         COALESCE(pb.rendering_score, 65) AS rendering_score
+       FROM products p
+       JOIN categories c ON c.id = p.category_id
+       LEFT JOIN product_benchmarks pb ON pb.product_id = p.id
+       WHERE p.id = ANY($1) AND p.is_active = TRUE`,
+      [ids]
+    );
+
+    if (result.rows.length < 2) {
+      return res.status(404).json({ error: 'Products not found for comparison' });
+    }
+
+    const items = result.rows.map((p) => {
+      const avgScore = Math.round((p.gaming_score + p.productivity_score + p.rendering_score) / 3);
+      const valueRatio = Number((avgScore / (Number(p.price_egp) / 1000)).toFixed(2));
+      return { ...p, average_score: avgScore, value_ratio: valueRatio };
+    });
+
+    const overallWinner = items.reduce((best, curr) =>
+      curr.average_score > best.average_score ? curr : best
+    );
+    const bestValue = items.reduce((best, curr) =>
+      curr.value_ratio > best.value_ratio ? curr : best
+    );
+
+    await db.query(
+      'INSERT INTO comparisons (session_token, product_ids) VALUES ($1, $2)',
+      [ip || 'anonymous', ids]
+    ).catch(() => {});
+
+    res.json({
+      products: items,
+      overallWinnerId: overallWinner.id,
+      bestValueId: bestValue.id,
+    });
+  } catch (err) {
+    console.error('[Compare Products Error]', err.message);
+    res.status(500).json({ error: 'Failed to compare products' });
+  }
+}
+
+router.get('/compare', async (req, res) => {
+  const rawIds = req.query.ids || req.query.productIds || '';
+  const ids = String(rawIds)
+    .split(',')
+    .map((s) => Number(s.trim()))
+    .filter((n) => Number.isInteger(n) && n > 0);
+  if (ids.length < 2 || ids.length > 3) {
+    return res.status(400).json({ error: 'Select 2 or 3 product IDs in ?ids=1,2' });
+  }
+  return runCompareLogic(ids, req.ip, res);
+});
+
+router.post(
+  '/compare',
+  [body('productIds').isArray({ min: 2, max: 3 })],
+  async (req, res) => {
+    const errors = validationResult(req);
+    if (!errors.isEmpty()) {
+      return res.status(400).json({ error: 'Select 2 or 3 products to compare' });
+    }
+
+    const ids = req.body.productIds.map(Number).filter((n) => Number.isInteger(n) && n > 0);
+    if (ids.length < 2 || ids.length > 3) {
+      return res.status(400).json({ error: 'Valid 2 or 3 product IDs required' });
+    }
+
+    return runCompareLogic(ids, req.ip, res);
+  }
+);
+
 router.get('/:id', async (req, res) => {
   try {
     const idParam = req.params.id;
@@ -126,70 +206,6 @@ router.get('/:id', async (req, res) => {
     res.status(500).json({ error: 'Failed to load product' });
   }
 });
-
-router.post(
-  '/compare',
-  [body('productIds').isArray({ min: 2, max: 3 })],
-  async (req, res) => {
-    const errors = validationResult(req);
-    if (!errors.isEmpty()) {
-      return res.status(400).json({ error: 'Select 2 or 3 products to compare' });
-    }
-
-    const ids = req.body.productIds.map(Number).filter((n) => Number.isInteger(n) && n > 0);
-    if (ids.length < 2 || ids.length > 3) {
-      return res.status(400).json({ error: 'Valid 2 or 3 product IDs required' });
-    }
-
-    try {
-      const result = await db.query(
-        `SELECT
-           p.*,
-           c.name_ar AS category_name_ar,
-           c.name_en AS category_name_en,
-           COALESCE(pb.gaming_score, 70) AS gaming_score,
-           COALESCE(pb.productivity_score, 70) AS productivity_score,
-           COALESCE(pb.rendering_score, 65) AS rendering_score
-         FROM products p
-         JOIN categories c ON c.id = p.category_id
-         LEFT JOIN product_benchmarks pb ON pb.product_id = p.id
-         WHERE p.id = ANY($1) AND p.is_active = TRUE`,
-        [ids]
-      );
-
-      if (result.rows.length < 2) {
-        return res.status(404).json({ error: 'Products not found for comparison' });
-      }
-
-      const items = result.rows.map((p) => {
-        const avgScore = Math.round((p.gaming_score + p.productivity_score + p.rendering_score) / 3);
-        const valueRatio = Number((avgScore / (Number(p.price_egp) / 1000)).toFixed(2));
-        return { ...p, average_score: avgScore, value_ratio: valueRatio };
-      });
-
-      const overallWinner = items.reduce((best, curr) =>
-        curr.average_score > best.average_score ? curr : best
-      );
-      const bestValue = items.reduce((best, curr) =>
-        curr.value_ratio > best.value_ratio ? curr : best
-      );
-
-      await db.query(
-        'INSERT INTO comparisons (session_token, product_ids) VALUES ($1, $2)',
-        [req.ip || 'anonymous', ids]
-      );
-
-      res.json({
-        products: items,
-        overallWinnerId: overallWinner.id,
-        bestValueId: bestValue.id,
-      });
-    } catch (err) {
-      console.error('[POST /api/products/compare Error]', err.message);
-      res.status(500).json({ error: 'Failed to compare products' });
-    }
-  }
-);
 
 router.post(
   '/',
