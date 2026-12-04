@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="ar" dir="rtl" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PC ZONE EGYPT — متجر هاردوير وتجميعات الكمبيوتر</title>
+  <meta name="theme-color" content="#0D1015" />
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="/assets/icons/icon.svg" />
+  <link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png" />
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body>
+  <header class="topbar no-print">
+    <div class="container topbar-inner">
+      <div class="topbar-brand-group">
+        <button id="mobile-menu-btn" class="hamburger-btn" type="button" aria-label="Open menu" aria-expanded="false">&#9776;</button>
+        <a href="/" class="brand">PC ZONE <span>EGYPT</span></a>
+      </div>
+      <nav class="nav-links">
+        <button class="nav-link" data-nav="home">الرئيسية</button>
+        <button class="nav-link" data-nav="catalog">المنتجات</button>
+        <button class="nav-link" data-nav="builder">صانع التجميعات</button>
+        <button class="nav-link" data-nav="compare">المقارنة</button>
+        <a class="nav-link" href="/admin.html" style="text-decoration:none;">الإدارة</a>
+      </nav>
+      <div class="toolbar-actions">
+        <input id="global-search" class="input topbar-search" placeholder="بحث سريع..." />
+        <button id="open-customer-btn" class="btn desktop-only-btn" type="button">تسجيل الدخول / حسابي</button>
+        <button class="btn btn-primary" data-nav="cart">السلة (<span id="cart-count" class="mono">0</span>)</button>
+        <button id="toggle-lang" class="btn desktop-only-btn">EN</button>
+        <button id="toggle-theme" class="btn desktop-only-btn">Light</button>
+      </div>
+    </div>
+  </header>
+
+  <div id="mobile-drawer-backdrop" class="mobile-drawer-backdrop no-print" aria-hidden="true"></div>
+  <aside id="mobile-drawer" class="mobile-drawer no-print" role="dialog" aria-modal="true" aria-hidden="true">
+    <div class="mobile-drawer-header">
+      <a href="/" class="brand">PC ZONE <span>EGYPT</span></a>
+      <button id="mobile-drawer-close" class="btn" type="button" aria-label="Close menu" style="padding:6px 10px;">&#10005;</button>
+    </div>
+    <nav class="mobile-drawer-nav">
+      <button class="mobile-drawer-link" data-nav="home">الرئيسية / Home</button>
+      <button class="mobile-drawer-link" data-nav="catalog">المنتجات / Catalog</button>
+      <button class="mobile-drawer-link" data-nav="builder">صانع التجميعات / PC Builder</button>
+      <button class="mobile-drawer-link" data-nav="compare">المقارنة / Compare</button>
+      <a class="mobile-drawer-link" href="/admin.html" style="text-decoration:none;">الإدارة / Admin</a>
+    </nav>
+    <div class="mobile-drawer-controls">
+      <button id="drawer-customer-btn" class="btn btn-primary" type="button" style="width:100%;justify-content:space-between;">
+        <span>&#128100; <span id="drawer-customer-label">تسجيل الدخول / حسابي</span></span>
+        <span id="drawer-customer-phone" class="mono" style="font-size:11px;"></span>
+      </button>
+      <button id="drawer-toggle-theme" class="btn" type="button" style="width:100%;justify-content:space-between;">
+        <span>المظهر / Theme</span>
+        <span id="drawer-theme-label" class="mono" style="color:var(--accent-amber);">Light</span>
+      </button>
+      <button id="drawer-toggle-lang" class="btn" type="button" style="width:100%;justify-content:space-between;">
+        <span>اللغة / Language</span>
+        <span id="drawer-lang-label" class="mono" style="color:var(--accent-amber);">EN</span>
+      </button>
+    </div>
+  </aside>
+
+  <div id="offline-banner" class="alert-warn" style="display:none;margin:10px auto;max-width:1320px;">
+    وضع عدم الاتصال — يتم تصفح الكتالوج المحفوظ
+  </div>
+
+  <main id="app-main" class="container"></main>
+
+  <div id="customer-modal-backdrop" class="pcz-modal-backdrop no-print" style="display:none;">
+    <div id="customer-modal-card" class="pcz-modal-card"></div>
+  </div>
+
+  <div id="chat-lightbox" class="chat-lightbox no-print" style="display:none;">
+    <button id="chat-lightbox-close" class="btn" type="button" style="position:absolute;top:16px;right:16px;">&#10005;</button>
+    <img id="chat-lightbox-img" src="" alt="Preview" />
+  </div>
+
+  <button id="chat-fab" class="chat-fab no-print">دعم مباشر / Live Chat</button>
+  <div id="chat-window" class="chat-window no-print" style="display:none;">
+    <div class="chat-header">
+      <div style="display:flex;align-items:center;gap:10px;">
+        <div class="chat-avatar">PZ<span id="chat-presence-dot" class="chat-status-dot"></span></div>
+        <div>
+          <strong style="display:block;font-size:14px;">دعم PC ZONE EGYPT</strong>
+          <span id="chat-status-text" style="font-size:11px;color:var(--text-secondary);">هنرد عليك في اقرب وقت</span>
+        </div>
+      </div>
+      <button id="chat-close" class="btn" type="button" style="padding:4px 10px;">&#10005;</button>
+    </div>
+    <form id="chat-join-form" style="padding:16px;display:flex;flex-direction:column;gap:10px;">
+      <input id="chat-name" class="input" required placeholder="الاسم / Name" />
+      <input id="chat-phone" class="input" required placeholder="رقم الموبايل / Mobile" />
+      <button type="submit" class="btn btn-primary">بدء المحادثة</button>
+    </form>
+    <div id="chat-thread" style="display:none;flex-direction:column;height:360px;">
+      <div id="chat-messages" class="msg-list"></div>
+      <div id="chat-typing" class="msg-typing"></div>
+      <form id="chat-send-form" class="chat-composer">
+        <label class="btn" style="padding:7px 10px;cursor:pointer;" title="إرفاق صورة">
+          &#128247;
+          <input id="chat-file-input" type="file" accept=".jpg,.jpeg,.png,.webp" style="display:none;" />
+        </label>
+        <input id="chat-msg-input" class="input" placeholder="اكتب رسالتك..." style="border-radius:999px;" />
+        <button type="submit" class="btn btn-primary" style="border-radius:999px;">إرسال</button>
+      </form>
+    </div>
+  </div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="/js/i18n.js"></script>
+  <script src="/js/api.js"></script>
+  <script src="/js/pwa.js"></script>
+  <script src="/js/builder.js"></script>
+  <script src="/js/compare.js"></script>
+  <script src="/js/chat.js"></script>
+  <script src="/js/app.js"></script>
+</body>
+</html>

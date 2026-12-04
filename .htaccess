@@ -1,0 +1,38 @@
+# PC ZONE EGYPT - cPanel Apache / Phusion Passenger Node.js Configuration
+Options -Indexes
+
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+
+  # Force HTTPS in production
+  RewriteCond %{HTTPS} !=on
+  RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+
+  # Block direct access to sensitive files and directories
+  RewriteRule ^(\.env|backend/|database/|\.git) - [F,L]
+
+  # Proxy API, Socket.io, and uploaded receipts to Node.js backend (port 3000 or Passenger)
+  RewriteCond %{REQUEST_URI} ^/api [OR]
+  RewriteCond %{REQUEST_URI} ^/socket\.io [OR]
+  RewriteCond %{REQUEST_URI} ^/uploads
+  RewriteRule ^(.*)$ http://127.0.0.1:3000/$1 [P,L]
+
+  # Route /admin cleanly
+  RewriteRule ^admin/?$ /frontend/admin.html [L]
+
+  # Serve existing files inside /frontend
+  RewriteCond %{DOCUMENT_ROOT}/frontend%{REQUEST_URI} -f
+  RewriteRule ^(.*)$ /frontend/$1 [L]
+
+  # Root path
+  RewriteRule ^$ /frontend/index.html [L]
+
+  # Custom 404 page
+  ErrorDocument 404 /frontend/404.html
+</IfModule>
+
+<IfModule mod_headers.c>
+  Header set X-Content-Type-Options "nosniff"
+  Header set X-Frame-Options "SAMEORIGIN"
+  Header set Referrer-Policy "strict-origin-when-cross-origin"
+</IfModule>

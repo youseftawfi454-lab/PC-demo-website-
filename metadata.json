@@ -1,0 +1,6 @@
+{
+  "name": "PC ZONE EGYPT",
+  "description": "Authentic Egyptian PC hardware, custom gaming rigs, interactive PC builder, and benchmark comparison store.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

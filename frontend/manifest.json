@@ -1,0 +1,32 @@
+{
+  "id": "/",
+  "name": "PC ZONE EGYPT",
+  "short_name": "PC ZONE",
+  "description": "متجر هاردوير وتجميعات الكمبيوتر المتخصص في مصر — PC ZONE EGYPT Hardware Store",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "theme_color": "#0D1015",
+  "background_color": "#0D1015",
+  "icons": [
+    {
+      "src": "/assets/icons/pwa-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/assets/icons/pwa-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/assets/icons/pwa-maskable-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

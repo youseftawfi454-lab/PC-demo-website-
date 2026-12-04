@@ -1,0 +1,43 @@
+name: Deploy PC ZONE EGYPT to cPanel
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  validate-and-deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install Backend Dependencies & Syntax Check
+        working-directory: ./backend
+        run: |
+          npm ci --omit=dev
+          node -c server.js
+          node -c db.js
+
+      - name: Deploy via SSH / FTP to cPanel
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ secrets.CPANEL_HOST }}
+          username: ${{ secrets.CPANEL_SSH_USER }}
+          key: ${{ secrets.CPANEL_SSH_KEY }}
+          port: ${{ secrets.CPANEL_SSH_PORT || 22 }}
+          script: |
+            cd ~/pczone-egypt
+            git pull origin main
+            cd backend
+            npm install --omit=dev
+            mkdir -p uploads
+            touch uploads/.gitkeep
+            # Restart cPanel Node.js Passenger app
+            mkdir -p tmp
+            touch tmp/restart.txt

@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>غير متصل بالإنترنت — PC ZONE EGYPT</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: #0D1015;
+      color: #F1F5F9;
+      font-family: 'IBM Plex Sans Arabic', system-ui, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+    .card {
+      max-width: 480px;
+      width: 100%;
+      background: #151A22;
+      border: 1px solid #2A3240;
+      border-radius: 6px;
+      padding: 36px 28px;
+      text-align: center;
+    }
+    .mark {
+      display: inline-flex;
+      width: 56px;
+      height: 56px;
+      align-items: center;
+      justify-content: center;
+      background: #1E2530;
+      border: 1px solid #F59E0B;
+      border-radius: 6px;
+      margin-bottom: 20px;
+      color: #F59E0B;
+      font-weight: 700;
+      font-size: 20px;
+    }
+    h1 { font-size: 22px; margin-bottom: 10px; }
+    p { color: #94A3B8; font-size: 15px; line-height: 1.7; margin-bottom: 24px; }
+    .btn {
+      display: inline-block;
+      background: #F59E0B;
+      color: #0D1015;
+      font-weight: 700;
+      padding: 12px 24px;
+      border-radius: 4px;
+      text-decoration: none;
+      border: none;
+      cursor: pointer;
+      font-size: 14px;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="mark">PCZ</div>
+    <h1>أنت غير متصل بالإنترنت حالياً</h1>
+    <p>
+      تعذّر الاتصال بخوادم PC ZONE EGYPT. تأكد من اتصال الإنترنت ثم أعد المحاولة لاستكمال التصفح أو إرسال طلبك.
+      <br />
+      You are currently offline. Check your connection and try again.
+    </p>
+    <button class="btn" onclick="window.location.reload()">إعادة المحاولة / Retry</button>
+  </div>
+</body>
+</html>
